@@ -11,12 +11,18 @@ export function AiDock() {
         <Bot className="text-primary size-5" aria-hidden />
         <h2 className="text-sm font-semibold">AI 助理</h2>
       </div>
-      <div className="flex flex-1 items-center justify-center p-6">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6">
         <p className="text-muted-foreground text-center text-sm">
-          AI 对话面板将在阶段三接入：
+          AI 对话面板：
           <br />
           流式响应 · Function Calling · 语境感知
         </p>
+        <a
+          href="/chat"
+          className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90"
+        >
+          打开完整对话
+        </a>
       </div>
     </aside>
   );

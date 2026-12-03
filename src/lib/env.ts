@@ -19,6 +19,10 @@ const serverEnvSchema = z
     /** GitHub OAuth 凭据，未配置时隐藏 GitHub 登录入口 */
     AUTH_GITHUB_ID: z.string().min(1).optional(),
     AUTH_GITHUB_SECRET: z.string().min(1).optional(),
+    /** OpenAI 兼容 API（DeepSeek/Qwen 等均可用），未配置时聊天页展示引导 */
+    OPENAI_API_KEY: z.string().min(1).optional(),
+    OPENAI_BASE_URL: z.url().default('https://api.openai.com/v1'),
+    OPENAI_MODEL: z.string().min(1).default('gpt-4o-mini'),
   })
   /** 生产环境禁止使用开发默认密钥，防止会话伪造 */
   .superRefine((env, ctx) => {
