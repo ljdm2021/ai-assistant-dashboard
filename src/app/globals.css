@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+/*
+ * 深色模式采用 class 策略（next-themes 在 <html> 上切换 .dark）。
+ * 相比 media 策略：支持手动切换 + localStorage 持久化。
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 语义色板：明色主题（OKLCH） */
+:root {
+  --background: oklch(0.975 0.006 250);
+  --foreground: oklch(0.24 0.025 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.025 255);
+  --muted: oklch(0.945 0.008 250);
+  --muted-foreground: oklch(0.52 0.02 255);
+  --primary: oklch(0.55 0.18 262);
+  --primary-foreground: oklch(0.985 0.005 250);
+  --accent: oklch(0.94 0.02 260);
+  --accent-foreground: oklch(0.3 0.05 262);
+  --border: oklch(0.9 0.01 255);
+  --destructive: oklch(0.6 0.21 25);
+}
+
+/* 语义色板：暗色主题（由 next-themes 切换 .dark class 生效） */
+.dark {
+  --background: oklch(0.17 0.015 258);
+  --foreground: oklch(0.93 0.008 255);
+  --card: oklch(0.215 0.02 258);
+  --card-foreground: oklch(0.93 0.008 255);
+  --muted: oklch(0.25 0.02 258);
+  --muted-foreground: oklch(0.68 0.015 255);
+  --primary: oklch(0.68 0.16 265);
+  --primary-foreground: oklch(0.15 0.02 258);
+  --accent: oklch(0.28 0.03 260);
+  --accent-foreground: oklch(0.88 0.03 265);
+  --border: oklch(0.3 0.02 258);
+  --destructive: oklch(0.65 0.2 25);
+}
+
+/* 映射为 Tailwind 语义 token：所有组件统一用 bg-background / text-muted-foreground 等 */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* 主题切换零过渡闪烁：切换瞬间禁用所有过渡动画（配合 next-themes disableTransitionOnChange） */
+.theme-transition-disable *,
+.theme-transition-disable *::before,
+.theme-transition-disable *::after {
+  transition: none !important;
+}
