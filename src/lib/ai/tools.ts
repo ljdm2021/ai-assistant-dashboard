@@ -145,6 +145,15 @@ export async function executeTool(
         return { ok: false, error: `未知工具：${name}` };
     }
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : '工具执行失败' };
+    // zod 错误的 message 是 JSON 数组串，提取首条人话消息回传给模型
+    return {
+      ok: false,
+      error:
+        err instanceof z.ZodError
+          ? (err.issues[0]?.message ?? '参数校验失败')
+          : err instanceof Error
+            ? err.message
+            : '工具执行失败',
+    };
   }
 }

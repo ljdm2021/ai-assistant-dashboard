@@ -27,6 +27,12 @@ const bodySchema = z.object({
   message: z.string().trim().min(1, '消息不能为空').max(4000, '消息最长 4000 字'),
 });
 
+/**
+ * Vercel Serverless 函数默认 10s 超时，SSE 流式回复（多轮工具调用）会超——
+ * 显式声明上限；Vercel Hobby 最长 60s，Pro 可放宽至 300
+ */
+export const maxDuration = 60;
+
 /** Function Calling 最大轮数，防模型死循环 */
 const MAX_TOOL_ROUNDS = 5;
 

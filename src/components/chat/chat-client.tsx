@@ -42,11 +42,6 @@ export function ChatClient() {
 
   const historyMessages = chatData?.messages ?? [];
 
-  // 切换会话时重置流式中的本地消息
-  useEffect(() => {
-    setDisplay([]);
-  }, [activeChatId]);
-
   const messages: DisplayMessage[] = [
     ...historyMessages.map((m) => ({ role: m.role, content: m.content, id: m.id })),
     ...display,
@@ -110,8 +105,10 @@ export function ChatClient() {
         onTool: (tool) => updateAssistant((m) => ({ ...m, tools: [...(m.tools ?? []), tool] })),
         onDone: () => {
           updateAssistant((m) => ({ ...m, streaming: false }));
-          // 标题可能已自动生成，刷新会话列表
-          void refetchMessages();
+          // 标题可能已自动生成，刷新会话消息；
+          // 历史里已含刚落库的两侧消息，刷新完成后再清本地流式副本，避免同一条消息渲染两次。
+          // 注意不能在收到 chatId 时清 display——那是流进行中的服务端事件，会误删正在打字的消息
+          void refetchMessages().then(() => setDisplay([]));
         },
         onError: () => {
           updateAssistant((m) => ({ ...m, streaming: false, interrupted: true }));
@@ -139,7 +136,10 @@ export function ChatClient() {
       <div className="border-border flex items-center gap-2 border-b px-4 py-2">
         <select
           value={activeChatId ?? ''}
-          onChange={(e) => setActiveChatId(e.target.value || null)}
+          onChange={(e) => {
+            setActiveChatId(e.target.value || null);
+            setDisplay([]); // 用户主动切换会话：本地流式副本不属于新会话，丢弃
+          }}
           className={cn(selectClassName, 'min-w-0 flex-1')}
           aria-label="选择会话"
         >
@@ -155,7 +155,10 @@ export function ChatClient() {
           size="icon"
           title="新建会话"
           aria-label="新建会话"
-          onClick={() => setActiveChatId(null)}
+          onClick={() => {
+            setActiveChatId(null);
+            setDisplay([]);
+          }}
         >
           <MessageSquarePlus className="size-4" aria-hidden />
         </Button>
@@ -168,6 +171,7 @@ export function ChatClient() {
             onClick={() => {
               deleteChat.mutate(activeChatId);
               setActiveChatId(null);
+              setDisplay([]);
             }}
             className="text-destructive"
           >

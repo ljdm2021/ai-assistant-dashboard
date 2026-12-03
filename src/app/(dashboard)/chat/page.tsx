@@ -7,6 +7,10 @@ import { serverEnv } from '@/lib/env';
 
 export const metadata: Metadata = { title: 'AI 对话' };
 
+// aiEnabled 依赖运行时 env，构建期预渲染会把"启用/降级"二选一烘焙进静态 HTML
+// （E2E/部署环境与构建环境变量不一致时直接出错），故强制按请求动态渲染
+export const dynamic = 'force-dynamic';
+
 /**
  * 聊天页（服务端组件）：在这里判定 AI 是否启用并向下传开关，
  * 确保密钥相关的 env 判断不进入客户端 bundle。

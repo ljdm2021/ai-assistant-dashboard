@@ -59,8 +59,9 @@ if (githubOAuthEnabled) {
   );
 }
 
-// 开发登录：无 GitHub 凭据时本地一键登录 dev 用户，保证他人 clone 后 5 分钟可跑通
-if (process.env.NODE_ENV !== 'production') {
+// 开发登录：无 GitHub 凭据时本地一键登录 dev 用户，保证他人 clone 后 5 分钟可跑通。
+// ALLOW_DEV_LOGIN=1 允许 E2E/预览环境在 production 构建下显式启用（生产默认关闭）
+if (process.env.NODE_ENV !== 'production' || process.env.ALLOW_DEV_LOGIN === '1') {
   providers.push(
     Credentials({
       id: 'dev',

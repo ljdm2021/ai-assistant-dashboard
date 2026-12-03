@@ -23,7 +23,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { callbackUrl, error } = await searchParams;
   // 只允许站内路径，防开放重定向
   const redirectTo = callbackUrl?.startsWith('/') ? callbackUrl : '/';
-  const isDevLoginAvailable = process.env.NODE_ENV !== 'production';
+  // ALLOW_DEV_LOGIN=1 供 E2E/预览环境在生产构建下显式开启开发登录
+  const isDevLoginAvailable =
+    process.env.NODE_ENV !== 'production' || process.env.ALLOW_DEV_LOGIN === '1';
 
   async function loginWithGitHub() {
     'use server';
