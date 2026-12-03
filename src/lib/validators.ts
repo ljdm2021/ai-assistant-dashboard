@@ -33,6 +33,8 @@ export const createEventSchema = z
     description: z.string().trim().max(2000).nullish(),
     startAt: z.coerce.date(),
     endAt: z.coerce.date(),
+    /** 可选关联待办 ID（服务端校验归属） */
+    todoId: z.uuid('待办 ID 格式不正确').nullish(),
   })
   .refine((v) => v.endAt.getTime() > v.startAt.getTime(), {
     message: '结束时间必须晚于开始时间',
@@ -45,6 +47,8 @@ export const updateEventSchema = z
     description: z.string().trim().max(2000).nullish(),
     startAt: z.coerce.date().optional(),
     endAt: z.coerce.date().optional(),
+    /** null 表示取消关联 */
+    todoId: z.uuid('待办 ID 格式不正确').nullish(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     message: '至少提供一个更新字段',

@@ -56,6 +56,8 @@ export const events = sqliteTable(
     description: text('description'),
     startAt: integer('start_at', { mode: 'timestamp_ms' }).notNull(),
     endAt: integer('end_at', { mode: 'timestamp_ms' }).notNull(),
+    /** 可选关联待办：为待办安排时间块；待办删除时自动解关联 */
+    todoId: text('todo_id').references(() => todos.id, { onDelete: 'set null' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()
       .$defaultFn(() => new Date()),
@@ -112,12 +114,14 @@ export const usersRelations = relations(users, ({ many }) => ({
   chats: many(chats),
 }));
 
-export const todosRelations = relations(todos, ({ one }) => ({
+export const todosRelations = relations(todos, ({ one, many }) => ({
   user: one(users, { fields: [todos.userId], references: [users.id] }),
+  events: many(events),
 }));
 
 export const eventsRelations = relations(events, ({ one }) => ({
   user: one(users, { fields: [events.userId], references: [users.id] }),
+  todo: one(todos, { fields: [events.todoId], references: [todos.id] }),
 }));
 
 export const chatsRelations = relations(chats, ({ one, many }) => ({

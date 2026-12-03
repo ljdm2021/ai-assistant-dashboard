@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ListTodo } from 'lucide-react';
 import { EmptyState, Skeleton } from '@/components/ui/empty-state';
 import { Button, Input, selectClassName } from '@/components/ui/primitives';
+import { TodoDetailDialog } from '@/components/todos/todo-detail-dialog';
 import {
   useCreateTodo,
   useDeleteTodo,
@@ -28,6 +29,9 @@ export default function TodosPage() {
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Todo['priority']>('medium');
   const [dueDate, setDueDate] = useState('');
+  /** 当前打开详情弹层的待办 id；null 表示弹层关闭 */
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detailTodo = todos?.find((t) => t.id === detailId) ?? null;
 
   function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -119,14 +123,17 @@ export default function TodosPage() {
                 aria-label={`标记「${todo.title}」为${todo.completed ? '未完成' : '已完成'}`}
               />
               <div className="min-w-0 flex-1">
-                <p
+                <button
+                  type="button"
+                  onClick={() => setDetailId(todo.id)}
                   className={cn(
-                    'truncate text-sm',
+                    'block w-full truncate rounded text-left text-sm hover:underline',
                     todo.completed && 'text-muted-foreground line-through',
                   )}
+                  aria-label={`查看「${todo.title}」详情`}
                 >
                   {todo.title}
-                </p>
+                </button>
                 {todo.dueDate && (
                   <p className="text-muted-foreground mt-0.5 text-xs">
                     截止 {new Date(todo.dueDate).toLocaleDateString('zh-CN')}
@@ -163,6 +170,9 @@ export default function TodosPage() {
           ))}
         </ul>
       )}
+
+      {/* 详情编辑弹层：从列表数据按 id 派生，关闭即卸载（下次打开重置表单） */}
+      {detailTodo && <TodoDetailDialog todo={detailTodo} onClose={() => setDetailId(null)} />}
     </div>
   );
 }

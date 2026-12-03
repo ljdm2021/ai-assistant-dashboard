@@ -65,6 +65,20 @@ describe('createEventSchema', () => {
       expect(result.error.issues[0]?.path).toEqual(['endAt']);
     }
   });
+
+  it('todoId 合法 UUID 与 null 均通过，非 UUID 被拒绝', () => {
+    const uuid = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
+    expect(
+      createEventSchema.safeParse({ ...base, endAt: '2026-12-01T11:00:00Z', todoId: uuid }).success,
+    ).toBe(true);
+    expect(
+      createEventSchema.safeParse({ ...base, endAt: '2026-12-01T11:00:00Z', todoId: null }).success,
+    ).toBe(true);
+    expect(
+      createEventSchema.safeParse({ ...base, endAt: '2026-12-01T11:00:00Z', todoId: 'not-a-uuid' })
+        .success,
+    ).toBe(false);
+  });
 });
 
 describe('updateEventSchema', () => {
@@ -83,5 +97,10 @@ describe('updateEventSchema', () => {
 
   it('只提供其中一个时间时不做顺序校验', () => {
     expect(updateEventSchema.safeParse({ startAt: '2026-12-01T10:00:00Z' }).success).toBe(true);
+  });
+
+  it('todoId: null（取消关联）合法，非法 UUID 被拒绝', () => {
+    expect(updateEventSchema.safeParse({ todoId: null }).success).toBe(true);
+    expect(updateEventSchema.safeParse({ todoId: 'nope' }).success).toBe(false);
   });
 });

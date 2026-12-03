@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, ComponentProps, TextareaHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
 /**
@@ -45,7 +45,8 @@ export function Button({
   );
 }
 
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+// ComponentProps 含 ref：React 19 下 ref 可作为普通 prop 透传到原生 input
+export function Input({ className, ...props }: ComponentProps<'input'>) {
   return (
     <input
       className={cn(

@@ -75,6 +75,42 @@ export function useToggleTodo() {
   });
 }
 
+/**
+ * 更新待办字段（标题/描述/优先级/截止日期/完成态）：乐观更新。
+ * 弹层编辑保存走这里——先改缓存让列表即时反映，失败回滚快照。
+ */
+export function useUpdateTodo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      ...patch
+    }: { id: string } & Partial<
+      Pick<Todo, 'title' | 'description' | 'priority' | 'completed' | 'dueDate'>
+    >) => apiFetch<Todo>(`/api/todos/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+    onMutate: async ({ id, ...patch }) => {
+      await qc.cancelQueries({ queryKey: todosKey });
+      const previous = qc.getQueryData<Todo[]>(todosKey);
+      qc.setQueryData<Todo[]>(todosKey, (old) =>
+        old?.map((t) =>
+          t.id === id ? { ...t, ...patch, updatedAt: new Date().toISOString() } : t,
+        ),
+      );
+      return { previous };
+    },
+    onError: (err, _vars, ctx) => {
+      if (ctx?.previous) {
+        qc.setQueryData(todosKey, ctx.previous);
+      }
+      toast.error(err instanceof Error ? err.message : '保存失败，已恢复');
+    },
+    onSuccess: () => toast.success('待办已保存'),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: todosKey });
+    },
+  });
+}
+
 export function useDeleteTodo() {
   const qc = useQueryClient();
   return useMutation({

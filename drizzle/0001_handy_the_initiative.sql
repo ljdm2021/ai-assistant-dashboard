@@ -1,0 +1,1 @@
+ALTER TABLE `events` ADD `todo_id` text REFERENCES todos(id) ON DELETE set null;
