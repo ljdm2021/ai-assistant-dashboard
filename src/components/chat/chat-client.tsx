@@ -1,5 +1,6 @@
 'use client';
 
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { useEffect, useRef, useState } from 'react';
 import { Bot, MessageSquarePlus, Send, Square, Trash2 } from 'lucide-react';
 import { ChatMessage, type ToolEvent } from '@/components/chat/chat-message';
@@ -12,6 +13,8 @@ import { cn } from '@/lib/cn';
 interface DisplayMessage {
   role: 'user' | 'assistant';
   content: string;
+  /** 历史消息的 DB id，作虚拟列表稳定 key */
+  id?: string;
   tools?: ToolEvent[];
   streaming?: boolean;
   /** 中断标记：展示重试入口 */
@@ -35,6 +38,7 @@ export function ChatClient() {
   const [isStreaming, setIsStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const historyMessages = chatData?.messages ?? [];
 
@@ -42,6 +46,29 @@ export function ChatClient() {
   useEffect(() => {
     setDisplay([]);
   }, [activeChatId]);
+
+  const messages: DisplayMessage[] = [
+    ...historyMessages.map((m) => ({ role: m.role, content: m.content, id: m.id })),
+    ...display,
+  ];
+
+  /**
+   * 长对话虚拟化（阶段四 4.3）：
+   * AI 长对话的 Markdown 节点可达数千，全量渲染会卡顿。
+   * TanStack Virtual 只渲染可视区 ± overscan 行；
+   * 每行经 measureElement 动态测量真实高度（Markdown 高度不可预估），
+   * estimateSize 仅给初始估算，ResizeObserver 会在流式内容增长时自动修正。
+   */
+  const virtualizer = useVirtualizer({
+    count: messages.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: (i) => 120 + Math.min(messages[i]?.content.length ?? 0, 2000) / 20,
+    overscan: 6,
+    getItemKey: (i) => {
+      const m = messages[i];
+      return m?.id ? `h-${m.id}` : `d-${i}`;
+    },
+  });
 
   // 自动滚动到底部（消息条数或流式内容变化时）
   const lastContent = display[display.length - 1]?.content;
@@ -106,11 +133,6 @@ export function ChatClient() {
     }
   }
 
-  const messages: DisplayMessage[] = [
-    ...historyMessages.map((m) => ({ role: m.role, content: m.content })),
-    ...display,
-  ];
-
   return (
     <div className="flex h-[calc(100dvh-8.5rem)] flex-col md:h-[calc(100dvh-3.5rem)]">
       {/* 会话工具栏 */}
@@ -154,8 +176,8 @@ export function ChatClient() {
         )}
       </div>
 
-      {/* 消息区 */}
-      <div className="flex-1 space-y-4 overflow-y-auto p-4">
+      {/* 消息区（虚拟化滚动容器） */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4">
         {messages.length === 0 ? (
           <div className="flex h-full items-center justify-center">
             <EmptyState
@@ -165,30 +187,52 @@ export function ChatClient() {
             />
           </div>
         ) : (
-          messages.map((m, i) => (
-            <div key={`msg-${i}`}>
-              <ChatMessage
-                role={m.role}
-                content={m.content}
-                tools={m.tools}
-                streaming={m.streaming}
-              />
-              {m.interrupted && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const lastUser = [...messages].reverse().find((x) => x.role === 'user');
-                    if (lastUser) setInput(lastUser.content);
-                  }}
-                  className="text-muted-foreground mt-1 text-xs underline"
-                >
-                  生成中断，点击重填消息
-                </button>
-              )}
+          <>
+            {/* 总高占位层：绝对定位行偏移通过 transform 实现，撑起真实滚动高度 */}
+            <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
+              {virtualizer.getVirtualItems().map((vi) => {
+                const m = messages[vi.index];
+                if (!m) return null;
+                return (
+                  <div
+                    key={vi.key}
+                    data-index={vi.index}
+                    ref={virtualizer.measureElement}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      transform: `translateY(${vi.start}px)`,
+                    }}
+                  >
+                    <div className="pb-4">
+                      <ChatMessage
+                        role={m.role}
+                        content={m.content}
+                        tools={m.tools}
+                        streaming={m.streaming}
+                      />
+                      {m.interrupted && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const lastUser = [...messages].reverse().find((x) => x.role === 'user');
+                            if (lastUser) setInput(lastUser.content);
+                          }}
+                          className="text-muted-foreground mt-1 text-xs underline"
+                        >
+                          生成中断，点击重填消息
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          ))
+            <div ref={bottomRef} />
+          </>
         )}
-        <div ref={bottomRef} />
       </div>
 
       {/* 输入区 */}
