@@ -1,8 +1,12 @@
 import { Bot } from 'lucide-react';
+import type { Metadata } from 'next';
 import { signIn } from '@/lib/auth';
 import { githubOAuthEnabled } from '@/lib/env';
 
-export const metadata = { title: '登录' };
+export const metadata: Metadata = {
+  title: '登录',
+  description: '登录 AI 助理 Dashboard，管理你的待办、日程与 AI 对话',
+};
 
 interface LoginPageProps {
   searchParams: Promise<{ callbackUrl?: string; error?: string }>;

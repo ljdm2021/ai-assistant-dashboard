@@ -6,7 +6,7 @@ import { LazyTrendChart } from '@/components/dashboard/lazy-trend-chart';
 import { WeatherCard, WeatherCardSkeleton } from '@/components/dashboard/weather-card';
 import { db } from '@/db';
 import { chats, messages, todos } from '@/db/schema';
-import { auth } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/auth';
 import { buildSevenDayTrend, currentWeekStart } from '@/lib/dashboard-stats';
 
 /**
@@ -17,7 +17,7 @@ import { buildSevenDayTrend, currentWeekStart } from '@/lib/dashboard-stats';
  * - 天气：Suspense 包裹的异步组件 + revalidate 缓存，失败降级不阻塞
  */
 export default async function OverviewPage() {
-  const session = await auth();
+  const session = await getCurrentUser();
   if (!session?.user) {
     redirect('/login');
   }

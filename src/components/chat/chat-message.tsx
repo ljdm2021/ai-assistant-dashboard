@@ -1,8 +1,19 @@
 'use client';
 
 import { CheckCircle2, Wrench, XCircle } from 'lucide-react';
-import { Markdown } from '@/components/chat/markdown';
+import dynamic from 'next/dynamic';
 import { cn } from '@/lib/cn';
+
+/**
+ * Markdown 渲染器懒加载（阶段五 5.2）：
+ * react-markdown + remark/rehype + highlight.js 是聊天路由最重的依赖（约 60% 体积），
+ * 且只在"出现第一条助手消息"时才需要。dynamic 切成独立 chunk 后，
+ * 新会话首屏 / AI 未启用降级态完全不带这坨代码；加载期间骨架占位防 CLS。
+ */
+const Markdown = dynamic(() => import('@/components/chat/markdown').then((m) => m.Markdown), {
+  ssr: false,
+  loading: () => <div className="bg-muted h-4 w-3/4 animate-pulse rounded" aria-hidden />,
+});
 
 export interface ToolEvent {
   name: string;

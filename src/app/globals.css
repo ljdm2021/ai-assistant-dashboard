@@ -19,7 +19,9 @@
   --accent: oklch(0.94 0.02 260);
   --accent-foreground: oklch(0.3 0.05 262);
   --border: oklch(0.9 0.01 255);
-  --destructive: oklch(0.6 0.21 25);
+  /* 0.6 亮度过高：作为小号错误文案在浅色背景上对比度 < 4.5:1（Lighthouse color-contrast），
+     加深到 0.53 兼顾文字可读性与按钮底色的白字对比 */
+  --destructive: oklch(0.53 0.22 27);
 }
 
 /* 语义色板：暗色主题（由 next-themes 切换 .dark class 生效） */

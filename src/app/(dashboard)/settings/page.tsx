@@ -1,13 +1,13 @@
 import { LogOut } from 'lucide-react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { auth, signOut } from '@/lib/auth';
+import { getCurrentUser, signOut } from '@/lib/auth';
 import { githubOAuthEnabled } from '@/lib/env';
 
 export const metadata: Metadata = { title: '设置' };
 
 export default async function SettingsPage() {
-  const session = await auth();
+  const session = await getCurrentUser();
   // middleware 已保证登录，此处兜底
   if (!session?.user) {
     redirect('/login');

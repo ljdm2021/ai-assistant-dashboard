@@ -3,6 +3,7 @@ import GitHub from 'next-auth/providers/github';
 import Credentials from 'next-auth/providers/credentials';
 import NextAuth from 'next-auth';
 import { eq } from 'drizzle-orm';
+import { cache } from 'react';
 import type { NextAuthConfig } from 'next-auth';
 import { db } from '@/db';
 import { users } from '@/db/schema';
@@ -11,6 +12,14 @@ import { authConfig } from './auth.config';
 
 /** 开发环境专用登录账号邮箱 */
 export const DEV_USER_EMAIL = 'dev@local.test';
+
+/**
+ * 请求级去重的会话读取（阶段五 5.3）：
+ * React cache() 的作用域是"单次服务端渲染请求"——同一请求里
+ * layout/page/多个并行 RSC 组件各自调 getCurrentUser() 只会真正解码一次 JWT，
+ * 请求结束即失效，不会跨用户泄漏（区别于模块级 memo）。
+ */
+export const getCurrentUser = cache(async () => auth());
 
 /**
  * 按邮箱查询或创建用户（OAuth 登录资料 upsert）。

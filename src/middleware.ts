@@ -29,6 +29,7 @@ export default auth((req) => {
 });
 
 export const config = {
-  // 排除 Auth.js 自身路由、静态资源与带扩展名的文件
-  matcher: ['/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+  // 排除 Auth.js 自身路由、静态资源与带扩展名的文件；
+  // opengraph-image 必须公开：社交平台爬虫不带会话 cookie，被拦截将导致分享卡无图
+  matcher: ['/((?!api/auth|_next/static|_next/image|favicon.ico|opengraph-image|.*\\..*).*)'],
 };

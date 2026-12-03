@@ -6,7 +6,8 @@ import type { ReactNode } from 'react';
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="bg-background flex min-h-dvh items-center justify-center p-6">
-      <div className="w-full max-w-sm">{children}</div>
+      {/* main 地标：无障碍要求（Lighthouse landmark-one-main） */}
+      <main className="w-full max-w-sm">{children}</main>
     </div>
   );
 }

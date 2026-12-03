@@ -21,6 +21,18 @@ export const metadata: Metadata = {
     template: '%s | AI 助理 Dashboard',
   },
   description: '整合 AI 对话、日程管理、待办事项的个人助理仪表盘',
+  openGraph: {
+    type: 'website',
+    locale: 'zh_CN',
+    siteName: 'AI 助理 Dashboard',
+    title: 'AI 助理 Dashboard',
+    description: '整合 AI 对话、日程管理、待办事项的个人助理仪表盘',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'AI 助理 Dashboard',
+    description: '整合 AI 对话、日程管理、待办事项的个人助理仪表盘',
+  },
 };
 
 export default function RootLayout({
